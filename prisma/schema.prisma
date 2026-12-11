@@ -1,0 +1,44 @@
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+enum Role {
+    LIBRARIAN
+    STUDENT
+}
+
+model User {
+    id Int @id @default(autoincrement())
+    name String
+    surname String
+    email String @unique
+    password String
+    groupName String
+    role Role @default(STUDENT)
+    reserves Reserve[]
+}
+
+model Book {
+    id Int @id @default(autoincrement())
+    name String
+    author String
+    copies Int @default(1)
+    reserves Reserve[]
+}
+
+model Reserve {
+    id Int @id @default(autoincrement())
+    userId Int
+    bookId Int
+    borrowedAt DateTime @default(now())
+    dueDate DateTime
+    returned Boolean @default(false)
+    user User @relation(fields: [userId], references: [id])
+    book Book @relation(fields: [bookId], references: [id])
+}
